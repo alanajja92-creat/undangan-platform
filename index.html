@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Undangan Pernikahan</title>
+<style>
+/* ===== TOKENS PER TEMA (komponen hanya memakai var) ===== */
+[data-theme=elegant]{--primary:#1b1b1b;--accent:#1b1b1b;--accent-text:#1b1b1b;--surface:#fdfdfd;--card:#fff;--text:#1b1b1b;--muted:#666;--on-primary:#fff;
+--fd:'Bodoni Moda',serif;--fb:'Jost',sans-serif;--fa:'Pinyon Script',cursive;--frame:22px;--r:0px;
+--sec:#fdfdfd;--sec-alt:#f6f5f3;--pat:none;--pat-o:0;--pat-s:1px 1px;--cover:#fdfdfd;--div:"";--corner:none;--scene:none;--scene-d:none;}
+[data-theme=jawa]{--primary:#3B1F0D;--accent:#C9A24B;--accent-text:#7A5A14;--surface:#F3E6CC;--card:#FBF3E1;--text:#2E1708;--muted:#6b5238;--on-primary:#F3E6CC;
+--fd:'Cinzel',serif;--fb:'Lora',serif;--fa:'Great Vibes',cursive;--frame:999px 999px 0 0;--r:4px;
+--sec:rgba(243,230,204,.78);--sec-alt:rgba(232,215,178,.85);--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%237A5A14' stroke-width='1'%3E%3Cellipse cx='30' cy='15' rx='7' ry='14'/%3E%3Cellipse cx='30' cy='45' rx='7' ry='14'/%3E%3Cellipse cx='15' cy='30' rx='14' ry='7'/%3E%3Cellipse cx='45' cy='30' rx='14' ry='7'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%237A5A14'/%3E%3C/g%3E%3C/svg%3E");--pat-o:.2;--pat-s:60px 60px;
+--cover:radial-gradient(ellipse at 50% 40%,#5a3015 0,#2a1407 100%);--div:"❖";--corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9A24B' stroke-width='1.6'%3E%3Cpath d='M6 114V24Q6 6 24 6H114'/%3E%3Cpath d='M18 18C40 18 50 34 42 46 34 58 20 50 26 40 30 34 38 38 36 42'/%3E%3Cpath d='M18 18C18 40 34 50 46 42 58 34 50 20 40 26 34 30 38 38 42 36' opacity='.7'/%3E%3Cpath d='M60 6C64 16 74 18 80 12M6 60C16 64 18 74 12 80'/%3E%3C/g%3E%3Ccircle cx='18' cy='18' r='3.5' fill='%23C9A24B'/%3E%3C/svg%3E");
+--scene:radial-gradient(ellipse at 50% 0,rgba(201,162,75,.2),transparent 55%);
+--scene-d:radial-gradient(ellipse at 50% 0,rgba(201,162,75,.28),transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23C9A24B' stroke-width='1' stroke-opacity='.3'%3E%3Cellipse cx='30' cy='15' rx='7' ry='14'/%3E%3Cellipse cx='30' cy='45' rx='7' ry='14'/%3E%3Cellipse cx='15' cy='30' rx='14' ry='7'/%3E%3Cellipse cx='45' cy='30' rx='14' ry='7'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%23C9A24B' fill-opacity='.3'/%3E%3C/g%3E%3C/svg%3E");--pat-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23C9A24B' stroke-width='1' stroke-opacity='.3'%3E%3Cellipse cx='30' cy='15' rx='7' ry='14'/%3E%3Cellipse cx='30' cy='45' rx='7' ry='14'/%3E%3Cellipse cx='15' cy='30' rx='14' ry='7'/%3E%3Cellipse cx='45' cy='30' rx='14' ry='7'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%23C9A24B' fill-opacity='.3'/%3E%3C/g%3E%3C/svg%3E");}
+[data-theme=jawa] .cover{background:var(--cover),var(--pat-g);color:#F3E6CC;--accent-text:#E3C26A}
+[data-theme=jawa] .cover::before,[data-theme=jawa] .cover::after{content:"";position:absolute;pointer-events:none;border-radius:220px 220px 8px 8px}
+[data-theme=jawa] .cover::before{inset:18px;border:2px solid #C9A24B}
+[data-theme=jawa] .cover::after{inset:28px;border:1px solid rgba(201,162,75,.5)}
+[data-theme=jawa] .cover .btn{background:#C9A24B;border-color:#C9A24B;color:#2a1407}
+[data-theme=jawa] h2,[data-theme=jawa] h3{text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+[data-theme=jawa] .section::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;z-index:1;background:repeating-linear-gradient(135deg,#3B1F0D 0 5px,#C9A24B 5px 7px,#3B1F0D 7px 12px)}
+[data-theme=jawa] .section{padding-bottom:5rem}
+[data-theme=jawa] .photo{border:3px solid #C9A24B;outline:1px solid #C9A24B;outline-offset:5px;margin-bottom:1.4rem}
+[data-theme=jawa] .card{border:1px solid #C9A24B;box-shadow:inset 0 0 0 4px #FBF3E1,inset 0 0 0 5px rgba(201,162,75,.6)}
+[data-theme=jawa] .cd div{border-color:#C9A24B}
+[data-theme=jawa] .dark .btn,[data-theme=jawa] .btn{background:#3B1F0D;border-color:#C9A24B;color:#F3E6CC}
+[data-theme=jawa] .dark .btn{background:#C9A24B;color:#2a1407}
+[data-theme=modern]{--primary:#1a1a2e;--accent:#e94560;--accent-text:#c2334d;--surface:#fff;--card:#fff;--text:#16213e;--muted:#556;--on-primary:#fff;
+--fd:'Outfit',sans-serif;--fb:'Inter',sans-serif;--fa:'Outfit',sans-serif;--frame:4px;--r:4px;
+--sec:rgba(255,255,255,.75);--sec-alt:rgba(248,249,250,.85);--pat-o:.1;--pat-s:40px 40px;
+--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1.2' fill='%231a1a2e'/%3E%3C/svg%3E");
+--cover:linear-gradient(90deg,transparent calc(50% - .5px),rgba(233,69,96,.35) 0 calc(50% + .5px),transparent 0),linear-gradient(180deg,#fff 0 52%,#1a1a2e 52% 100%);--div:"+";
+--corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e94560' stroke-width='2'%3E%3Cpath d='M4 80V4H80'/%3E%3Cpath d='M16 56V16H56' opacity='.6'/%3E%3Cpath d='M28 36V28H36' opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+--scene:radial-gradient(circle at 100% 0,transparent 0 150px,rgba(233,69,96,.16) 151px 152px,transparent 153px 200px,rgba(233,69,96,.1) 201px 202px,transparent 203px),linear-gradient(180deg,transparent 94%,rgba(233,69,96,.08) 94%);
+--scene-d:radial-gradient(circle at 100% 100%,transparent 0 150px,rgba(233,69,96,.5) 151px 152px,transparent 153px 210px,rgba(233,69,96,.3) 211px 212px,transparent 213px),radial-gradient(circle at 0 0,rgba(233,69,96,.18),transparent 40%);}
+
+
+[data-theme=glass]{--primary:#2E5B52;--accent:#D98AA5;--accent-text:#B5607F;--surface:#F3F8F4;--card:rgba(255,255,255,.6);--text:#25403B;--muted:#55706a;--on-primary:#F3F8F4;
+--fd:'Cormorant Garamond',serif;--fb:'Nunito Sans',sans-serif;--fa:'Pinyon Script',cursive;--frame:999px 999px 18px 18px;--r:18px;
+--sec:rgba(243,248,244,.55);--sec-alt:rgba(250,238,242,.6);--pat:none;--pat-o:0;--pat-s:1px 1px;
+--cover:radial-gradient(circle at 15% 10%,rgba(217,138,165,.38),transparent 45%),radial-gradient(circle at 90% 25%,rgba(143,181,163,.5),transparent 50%),radial-gradient(circle at 50% 100%,rgba(190,170,220,.3),transparent 55%),linear-gradient(180deg,#EAF4EE,#F8EEF2);--div:"❀";
+--corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M4 4Q40 30 70 70Q90 95 95 116' fill='none' stroke='%235E8F7A' stroke-width='2'/%3E%3Cg fill='%238FB5A3' opacity='.85'%3E%3Cellipse cx='22' cy='12' rx='10' ry='5' transform='rotate(35 22 12)'/%3E%3Cellipse cx='46' cy='36' rx='10' ry='5' transform='rotate(40 46 36)'/%3E%3Cellipse cx='64' cy='62' rx='10' ry='5' transform='rotate(55 64 62)'/%3E%3Cellipse cx='84' cy='100' rx='9' ry='4' transform='rotate(75 84 100)'/%3E%3C/g%3E%3Cg fill='%23E8A3B8'%3E%3Ccircle cx='30' cy='22' r='9'/%3E%3Ccircle cx='55' cy='48' r='8'/%3E%3Ccircle cx='80' cy='85' r='9'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.75'%3E%3Ccircle cx='30' cy='22' r='3'/%3E%3Ccircle cx='55' cy='48' r='3'/%3E%3Ccircle cx='80' cy='85' r='3'/%3E%3C/g%3E%3C/svg%3E");--house:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 300'%3E%3Cstyle%3E.d%7Bfill:%236fb3d2;opacity:0;animation:f 1.8s ease-in infinite%7D.d2%7Banimation-delay:.6s%7D.d3%7Banimation-delay:1.2s%7D%40keyframes f%7B0%25%7Btransform:translateY(0);opacity:.9%7D100%25%7Btransform:translateY(26px);opacity:0%7D%7D%3C/style%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%23cfe8df' stop-opacity='.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='180' cy='284' rx='172' ry='15' fill='%239cc5b3' opacity='.45'/%3E%3Cpath d='M50 275V150Q50 62 180 28Q310 62 310 150V275Z' fill='url(%23g)' stroke='%232E5B52' stroke-width='2'/%3E%3Cg stroke='%232E5B52' stroke-width='1.2' fill='none' opacity='.7'%3E%3Cpath d='M110 275V90M180 275V28M250 275V90M50 150H310M50 205H310'/%3E%3Cpath d='M180 28Q110 60 110 150M180 28Q250 60 250 150'/%3E%3C/g%3E%3Cpath d='M150 275V205Q150 178 180 178Q210 178 210 205V275Z' fill='%23fff' opacity='.55' stroke='%232E5B52' stroke-width='1.5'/%3E%3Cg%3E%3Ccircle cx='70' cy='266' r='14' fill='%23e8a3b8'/%3E%3Ccircle cx='95' cy='271' r='11' fill='%23f3c6d3'/%3E%3Ccircle cx='125' cy='269' r='13' fill='%239cc5b3'/%3E%3Ccircle cx='235' cy='269' r='13' fill='%239cc5b3'/%3E%3Ccircle cx='265' cy='271' r='11' fill='%23f3c6d3'/%3E%3Ccircle cx='292' cy='266' r='14' fill='%23e8a3b8'/%3E%3C/g%3E%3Cpath d='M160 292Q180 300 200 292L196 281H164Z' fill='%23cfe8df' stroke='%232E5B52'/%3E%3Crect x='178' y='256' width='4' height='25' fill='%232E5B52'/%3E%3Cpath d='M166 256Q180 267 194 256' stroke='%232E5B52' fill='none'/%3E%3Ccircle class='d' cx='180' cy='240' r='3'/%3E%3Ccircle class='d d2' cx='172' cy='245' r='2.5'/%3E%3Ccircle class='d d3' cx='188' cy='245' r='2.5'/%3E%3C/svg%3E");
+--scene:radial-gradient(circle at 8% 6%,rgba(217,138,165,.3),transparent 40%),radial-gradient(circle at 95% 60%,rgba(143,181,163,.4),transparent 45%),radial-gradient(circle at 30% 100%,rgba(190,170,220,.25),transparent 45%);
+--scene-d:radial-gradient(circle at 12% 8%,rgba(217,138,165,.4),transparent 42%),radial-gradient(circle at 90% 90%,rgba(143,181,163,.45),transparent 48%);}
+[data-theme=glass] .card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px -12px rgba(46,91,82,.25)}
+[data-theme=glass] .cover{align-items:flex-start;padding-top:9dvh}
+[data-theme=glass] .cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:var(--house) bottom center/contain no-repeat;pointer-events:none;z-index:1}
+[data-theme=glass] #countdown .wrap{border:2px solid rgba(255,255,255,.75);border-radius:999px 999px 24px 24px;padding:4.5rem 1.2rem 2.2rem;background:rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* ===== DASAR ===== */
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);color:var(--text);background:var(--surface);line-height:1.6;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--pat);background-size:var(--pat-s);opacity:var(--pat-o)}
+body.locked{overflow:hidden}
+h1,h2,h3{font-family:var(--fd);font-weight:600;line-height:1.2}
+.script{font-family:var(--fa);color:var(--accent-text)}
+.section{position:relative;padding:4rem 1.25rem;text-align:center;background:var(--sec)}
+.section.alt{background:var(--sec-alt)}
+.section.dark{background:var(--primary);color:var(--on-primary);--accent-text:var(--accent)}
+.wrap{max-width:480px;margin:0 auto}
+.divider{text-align:center;color:var(--accent-text);font-size:1.4rem;padding:.5rem 0;opacity:.85}
+.divider::before{content:var(--div)}
+.eyebrow{letter-spacing:.25em;text-transform:uppercase;font-size:.75rem;color:var(--accent-text)}
+.card{background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:var(--r);padding:1.5rem;margin:1rem 0;box-shadow:0 12px 32px -12px rgba(0,0,0,.15)}
+.btn{display:inline-block;min-height:44px;padding:.7rem 1.4rem;border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);border-radius:var(--r);font:inherit;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--primary)}
+.dark .btn{background:var(--accent);border-color:var(--accent);color:var(--primary)}
+
+/* ===== LATAR PENUH (full-bleed) ===== */
+.section{min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--scene),var(--sec)}
+.section.alt{background:var(--scene),var(--sec-alt)}
+.section.dark{background:var(--scene-d),var(--primary)}
+.section>.wrap,.cover>.wrap{position:relative;z-index:2;width:100%}
+.deco{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.bgimg{position:absolute;inset:0;background-size:cover;background-position:center}
+.deco i{position:absolute;width:clamp(80px,26vw,130px);aspect-ratio:1;background:var(--corner) center/contain no-repeat;opacity:.9}
+.deco .tl{top:0;left:0}.deco .tr{top:0;right:0;transform:scaleX(-1)}
+.deco .bl{bottom:0;left:0;transform:scaleY(-1)}.deco .br{bottom:0;right:0;transform:scale(-1)}
+.has-photo{color:#fff;--muted:#eee;--accent-text:var(--accent)}
+.has-photo .card{color:var(--text)}
+.has-photo .card h3{color:var(--text)}
+/* ===== COVER ===== */
+.cover{min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem;background:var(--cover);position:fixed;inset:0;z-index:50;transition:transform .9s ease,opacity .9s ease}
+.cover.open{transform:translateY(-100%);opacity:0;pointer-events:none}
+.el-cover,.mono{display:none}
+[data-theme=elegant] #couple .photo{filter:grayscale(1)}
+[data-theme=elegant] body{background:#E7E4DF;font-weight:300}
+[data-theme=elegant] #app{max-width:430px;margin:0 auto;background:#fdfdfd;box-shadow:0 0 40px rgba(0,0,0,.07)}
+[data-theme=elegant] .section.dark{background:#fdfdfd;color:#1b1b1b}
+[data-theme=elegant] h2,[data-theme=elegant] h3{text-transform:uppercase;letter-spacing:.14em;font-weight:400}
+[data-theme=elegant] h2{font-size:1.25rem}
+[data-theme=elegant] h2::after{content:"";display:block;width:36px;height:1px;background:#1b1b1b;margin:.8rem auto 0}
+[data-theme=elegant] .eyebrow{color:#666;letter-spacing:.3em;font-size:.65rem}
+[data-theme=elegant] .btn,[data-theme=elegant] .dark .btn,[data-theme=elegant] .btn.ghost{background:transparent;color:#1b1b1b;border:1px solid #1b1b1b;border-radius:0;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
+[data-theme=elegant] .card{background:transparent;border:0;border-bottom:1px solid #ddd;box-shadow:none;border-radius:0;text-align:left;padding:1.2rem 0}
+[data-theme=elegant] input,[data-theme=elegant] select,[data-theme=elegant] textarea{border:0;border-bottom:1px solid #999;border-radius:0;background:transparent}
+[data-theme=elegant] .fab{background:#1b1b1b}
+/* cover editorial */
+[data-theme=elegant] .cover{left:0;right:0;margin:0 auto;max-width:430px;width:100%;align-items:flex-start;padding:0;overflow-y:auto}
+[data-theme=elegant] .cover .std{display:none}
+[data-theme=elegant] .el-cover{display:block}
+.el-photo{position:relative;margin:4dvh 7% 0;height:44dvh}
+.el-photo .ph{position:absolute;inset:0;border-radius:14px 14px 34px 14px;overflow:hidden;background:linear-gradient(160deg,#cfcdca,#7c7a77)}
+.el-photo .ph i{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1);animation:kb 12s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.mono-box,.mono{font:400 4.2rem/1 var(--fd);letter-spacing:-.06em}
+.mono-box{position:absolute;left:0;bottom:0;width:38%;background:#fdfdfd;padding:.9rem 0 0;text-align:left}
+.mono-box span+span,.mono span+span{margin-left:-.12em;position:relative;top:.22em}
+.el-names{display:flex;justify-content:space-between;padding:0 9%;font:2.9rem/1 var(--fa)}
+.el-names span:last-child{margin-top:.5rem}
+.el-dear{text-align:center;margin-top:1.4rem;font-size:.65rem;letter-spacing:.4em;color:#666}
+[data-theme=elegant] .cover .guest{margin:1rem 0 1rem;width:100%;font-size:.8rem}
+[data-theme=elegant] .cover .guest b{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;margin-top:.3rem}
+[data-theme=elegant] .cover .wrap{padding-bottom:2rem}
+[data-theme=elegant] .mono{display:block;text-align:center;margin-bottom:1rem}
+/* pasangan */
+[data-theme=elegant] #couple .photo{position:relative;width:62%;height:250px;border:0;border-radius:22px 22px 22px 4px;margin:1.5rem auto 1rem 6%;box-shadow:none;transform:none;background:linear-gradient(160deg,#d6d4d1,#8a8885)}
+[data-theme=elegant] #couple .photo:last-of-type{margin:1.5rem 6% 1rem auto}
+[data-theme=elegant] #couple .photo::after{content:"Bride";position:absolute;top:50%;right:-3.2rem;transform:translateY(-50%);writing-mode:vertical-rl;font:2.2rem var(--fa);color:#1b1b1b}
+[data-theme=elegant] #couple .photo:last-of-type::after{content:"Groom";right:auto;left:-3.2rem}
+[data-theme=elegant] .amp{font-size:2.2rem}
+/* hitung mundur */
+[data-theme=elegant] .cd{display:flex;justify-content:center;gap:1.3rem}
+[data-theme=elegant] .cd div{border:0;padding:0;min-width:3rem;position:relative}
+[data-theme=elegant] .cd div+div::before{content:":";position:absolute;left:-.85rem;top:0;font:2.4rem/1.2 var(--fd)}
+[data-theme=elegant] .cd b{font-size:2.4rem;font-weight:400}
+/* galeri */
+[data-theme=elegant] .grid{background:none;padding:0;gap:.5rem}
+[data-theme=elegant] .grid div{border-radius:20px;background:linear-gradient(135deg,#d6d4d1,#8a8885)}
+[data-theme=elegant] .grid div:first-child{grid-column:span 3;aspect-ratio:16/10}
+[data-theme=elegant] .grid img,[data-theme=elegant] .bgimg{filter:grayscale(1)}
+/* animasi muncul saat scroll */
+[data-theme=elegant] .rv{opacity:0;transform:translateY(26px) scale(1.04);transition:opacity 1.1s ease,transform 1.1s ease}
+[data-theme=elegant] .rv.in{opacity:1;transform:none}
+.cover h1{font-size:clamp(2.6rem,12vw,4rem);margin:.4rem 0}
+.cover .guest{margin:1.5rem 0 1.2rem}
+.cover .guest b{display:block;font-size:1.3rem;font-family:var(--fd)}
+[data-theme=modern] .cover .low{color:#fff}
+[data-theme=modern] .cover .btn{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ===== KOMPONEN ===== */
+.photo{width:170px;height:220px;margin:0 auto 1rem;border-radius:var(--frame);border:3px solid var(--accent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 30%,#fff),color-mix(in srgb,var(--primary) 25%,#fff));object-fit:cover}
+.amp{font-size:3rem;margin:.5rem 0}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1.5rem 0}
+.cd div{border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:var(--r);padding:.8rem .2rem}
+.cd b{display:block;font:600 1.7rem var(--fd)}.cd span{font-size:.7rem;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.grid div{aspect-ratio:1;border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 35%,#fff),color-mix(in srgb,var(--primary) 30%,#fff))}
+.grid img{width:100%;height:100%;object-fit:cover;border-radius:var(--r)}
+form{display:grid;gap:.8rem;text-align:left}
+label{font-size:.85rem;color:var(--muted)}
+input,select,textarea{width:100%;min-height:44px;padding:.6rem .8rem;font:inherit;color:var(--text);background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:var(--r)}
+.radios{display:flex;gap:1rem}.radios label{display:flex;gap:.4rem;align-items:center;color:var(--text)}.radios input{width:auto;min-height:0}
+.hp{position:absolute;left:-9999px}
+.wish{text-align:left;border-left:3px solid var(--accent);padding:.4rem .8rem;margin:.6rem 0;background:var(--card);border-radius:0 var(--r) var(--r) 0}
+.wish b{font-family:var(--fd)}
+.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;width:48px;height:48px;border-radius:50%;border:0;background:var(--primary);color:var(--on-primary);font-size:1.2rem;cursor:pointer}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fab.on{animation:spin 6s linear infinite}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--primary);color:var(--on-primary);padding:.6rem 1rem;border-radius:var(--r);z-index:60;font-size:.9rem}
+.demo{position:fixed;left:10px;bottom:10px;z-index:70;display:flex;gap:4px;font:12px sans-serif}
+.demo button{padding:6px 9px;border:1px solid #888;background:#fff;color:#222;border-radius:6px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.fab.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config.js"></script>
+<script type="module">
+/* ===== DATA UNDANGAN (Tahap 2: diambil dari database berdasar slug) ===== */
+const CONFIG={
+  theme:'elegant',
+  bride:{name:'Atun',full:'Uswatun Khasanah',parents:'Putri dari Bpk. Ahmad & Ibu Siti'},
+  groom:{name:'Bayu',full:'Bayu Prasetyo',parents:'Putra dari Bpk. Hadi & Ibu Rini'},
+  date:'2028-10-28T09:00:00+07:00', dateText:'Sabtu, 28 Oktober 2028',
+  verse:'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan dari jenismu sendiri.',
+  events:[
+    {t:'Akad Nikah',d:'Sabtu, 28 Oktober 2028',h:'09.00 WIB',p:'Gedung Serbaguna',m:'https://maps.google.com'},
+    {t:'Resepsi',d:'Sabtu, 28 Oktober 2028',h:'11.00 - 14.00 WIB',p:'Gedung Serbaguna',m:'https://maps.google.com'}],
+  gallery:[],            // isi URL foto (WebP) bila ada; kosong = placeholder
+  also:['Keluarga Besar Bapak Sujono','Teman-teman SMKN 1'],   // 'Turut mengundang' (opsional)
+  live:{url:'',note:'Saksikan akad nikah secara langsung.'},      // live streaming (opsional, HTTPS)
+  coverPhoto:'',   // foto cover (HTTPS, WebP); kosong = placeholder abu-abu
+  music:'',        // lagu latar (MP3, HTTPS, disarankan maks 2-3 MB); kosong = tanpa musik
+  bg:{},   // foto latar penuh per bagian, mis. {cover:'https://.../cover.webp',default:'https://.../latar.webp'} (HTTPS saja)
+  gifts:[{n:'Bank BCA',no:'1234567890',an:'a.n. Uswatun K.'}]
+};
+const FONTS={
+  elegant:'Bodoni+Moda:wght@400;500&family=Jost:wght@300;400&family=Pinyon+Script',
+  jawa:'Cinzel:wght@500;600&family=Lora:wght@400;600&family=Great+Vibes',
+  modern:'Outfit:wght@400;600&family=Inter:wght@400;600',
+  glass:'Cormorant+Garamond:wght@500;600&family=Nunito+Sans:wght@400;600&family=Pinyon+Script'};
+
+/* ===== SUPABASE (Tahap 2): isi undangan dari database berdasar slug ===== */
+const slug=(location.pathname.match(/\/u\/([a-z0-9-]+)/)||[])[1]||new URLSearchParams(location.search).get('s');
+const sb=(window.APP&&APP.url&&window.supabase)?supabase.createClient(APP.url,APP.key):null;
+if(sb&&slug){
+  const {data}=await sb.rpc('get_invitation',{p_slug:slug});
+  if(!data){document.body.innerHTML='<p style="padding:3rem;text-align:center;font:16px sans-serif">Undangan tidak ditemukan.</p>';throw new Error('404')}
+  Object.assign(CONFIG,{also:[],live:{url:'',note:''},bg:{},gallery:[],gifts:[],events:[]},data.config,{theme:data.theme});
+}
+document.title=`The Wedding of ${CONFIG.bride.name} & ${CONFIG.groom.name}`;
+
+/* ===== UTIL ===== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=(s,r=document)=>r.querySelector(s);
+const q=new URLSearchParams(location.search);
+const theme=FONTS[q.get('theme')]?q.get('theme'):CONFIG.theme;
+const guest=(q.get('to')||'').trim().slice(0,60);       // ditampilkan via textContent (anti-XSS)
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
+
+/* ===== API (Tahap 1: memori sementara; Tahap 2: ganti ke Supabase) ===== */
+const store={rsvp:[],wishes:[{n:'Rina',m:'Selamat menempuh hidup baru, semoga sakinah mawaddah warahmah.'}]};
+const demoApi={
+  async rsvp(d){store.rsvp.push(d)},
+  async wish(d){store.wishes.unshift(d)},
+  async wishes(){return store.wishes}
+};
+const ok=({error})=>{if(error)throw error};
+const api=(sb&&slug)?{
+  async rsvp(d){ok(await sb.rpc('submit_rsvp',{p_slug:slug,p_name:d.n,p_status:d.s,p_count:+d.c}))},
+  async wish(d){ok(await sb.rpc('submit_wish',{p_slug:slug,p_name:d.n,p_msg:d.m}))},
+  async wishes(){const {data}=await sb.rpc('list_wishes',{p_slug:slug});return (data||[]).map(w=>({n:w.name,m:w.message}))}
+}:demoApi;
+
+/* ===== TEMA ===== */
+document.documentElement.dataset.theme=theme;
+const lk=document.createElement('link');lk.rel='stylesheet';
+lk.href='https://fonts.googleapis.com/css2?family='+FONTS[theme]+'&display=swap';document.head.append(lk);
+
+/* ===== RENDER ===== */
+const gcal=h=>new Date(new Date(CONFIG.date).getTime()+h*36e5).toISOString().replace(/[-:]|\.\d{3}/g,'');
+function view(){
+  const c=CONFIG;
+  const I=p=>(p.name||'?')[0].toUpperCase();
+  const ps=u=>/^https:\/\//.test(u||'')?`style="background-image:url('${encodeURI(u).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')}');background-size:cover;background-position:center"`:'';
+  const cp=/^https:\/\//.test(c.coverPhoto||'')?`background-image:url('${encodeURI(c.coverPhoto).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')}')`:'';
+  return `
+  <section class="cover" id="cover"><div class="wrap">
+    <div class="std"><p class="eyebrow">The Wedding of</p>
+    <h1><span class="script">${esc(c.bride.name)}</span> &amp; <span class="script">${esc(c.groom.name)}</span></h1>
+    <p>${esc(c.dateText)}</p></div>
+    <div class="el-cover"><div class="el-photo"><div class="ph"><i style="${cp}"></i></div><div class="mono-box"><span>${esc(I(c.bride))}</span><span>${esc(I(c.groom))}</span></div></div>
+    <div class="el-names"><span>${esc(c.bride.name)}</span><span>${esc(c.groom.name)}</span></div><p class="el-dear">DEAR</p></div>
+    <div class="guest low"><span>Kepada Yth. Bapak/Ibu/Saudara/i</span><b id="guest"></b></div>
+    <button class="btn" id="open">Buka Undangan</button>
+  </div></section>
+
+  <main>
+  <section class="section" id="couple"><div class="wrap">
+    <p class="eyebrow">Mempelai</p><p style="margin:.8rem 0 1.5rem;font-style:italic">${esc(c.verse)}</p>
+    <div class="photo" ${ps(c.bride.photo)}></div><h2>${esc(c.bride.full)}</h2><p>${esc(c.bride.parents)}</p>
+    <div class="amp script">&amp;</div>
+    <div class="photo" ${ps(c.groom.photo)}></div><h2>${esc(c.groom.full)}</h2><p>${esc(c.groom.parents)}</p>
+  </div></section>
+
+  <section class="section dark" id="countdown"><div class="wrap">
+    <p class="eyebrow">Menuju Hari Bahagia</p>
+    <div class="cd"><div><b id="d">0</b><span>Hari</span></div><div><b id="h">0</b><span>Jam</span></div><div><b id="m">0</b><span>Menit</span></div><div><b id="s">0</b><span>Detik</span></div></div>
+    <a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Pernikahan '+c.bride.name+' & '+c.groom.name)}&dates=${gcal(0)}/${gcal(2)}">Simpan Tanggal</a>
+  </div></section>
+
+  <section class="section alt" id="events"><div class="wrap"><p class="eyebrow">Acara</p>
+    ${c.events.map(e=>`<div class="card"><h3>${esc(e.t)}</h3><p>${esc(e.d)}<br>${esc(e.h)}<br>${esc(e.p)}</p><br>
+      <a class="btn ghost" target="_blank" rel="noopener" href="${esc(e.m)}">Buka Maps</a></div>`).join('')}
+    ${/^https:\/\//.test(c.live.url)?`<div class="card"><h3>Live Streaming</h3><p>${esc(c.live.note)}</p><br><a class="btn" target="_blank" rel="noopener" href="${esc(c.live.url)}">Tonton Siaran</a></div>`:''}
+  </div></section>
+
+  <section class="section" id="gallery"><div class="wrap"><p class="eyebrow">Galeri</p><br>
+    <div class="grid">${(c.gallery.length?c.gallery:[1,2,3,4,5,6]).map(g=>typeof g==='string'?`<div><img loading="lazy" alt="" src="${esc(g)}"></div>`:'<div></div>').join('')}</div>
+  </div></section>
+
+  <section class="section alt" id="rsvp"><div class="wrap"><h2>Konfirmasi Kehadiran</h2><br>
+    <form id="f-rsvp"><div><label>Nama</label><input name="n" required maxlength="60" value=""></div>
+      <div class="radios"><label><input type="radio" name="s" value="hadir" checked>Hadir</label><label><input type="radio" name="s" value="tidak">Tidak Hadir</label></div>
+      <div><label>Jumlah tamu</label><select name="c">${[1,2,3,4,5].map(i=>`<option>${i}</option>`).join('')}</select></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off">
+      <button class="btn">Kirim RSVP</button></form>
+    ${c.also.length?`<p style="margin-top:1.4rem" class="eyebrow">Turut mengundang</p><p>${c.also.map(esc).join('<br>')}</p>`:''}
+  </div></section>
+
+  <section class="section" id="wishes"><div class="wrap"><h2>Ucapan &amp; Doa</h2><br>
+    <form id="f-wish"><div><label>Nama</label><input name="n" required maxlength="60"></div>
+      <div><label>Pesan</label><textarea name="m" required maxlength="300" rows="3"></textarea></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off">
+      <button class="btn">Kirim Ucapan</button></form>
+    <div id="wlist" style="margin-top:1.2rem"></div>
+  </div></section>
+
+  <section class="section alt" id="gift"><div class="wrap"><h2>Amplop Digital</h2>
+    ${c.gifts.map((g,i)=>`<div class="card"><h3>${esc(g.n)}</h3><p>${esc(g.no)}<br>${esc(g.an)}</p><br><button class="btn ghost" data-copy="${esc(g.no)}">Salin No. Rekening</button></div>`).join('')}
+  </div></section>
+
+  <section class="section dark" id="closing"><div class="wrap">
+    <div class="mono"><span>${esc(I(c.bride))}</span><span>${esc(I(c.groom))}</span></div><h2>Terima Kasih</h2><p style="margin:1rem 0">Merupakan suatu kehormatan dan kebahagiaan apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
+    <p class="script" style="font-size:2.4rem">${esc(c.bride.name)} &amp; ${esc(c.groom.name)}</p><br>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Undangan pernikahan '+c.bride.name+' & '+c.groom.name+': '+location.href.split('?')[0])}">Bagikan via WhatsApp</a>
+  </div></section>
+  </main>
+  ${/^https:\/\//.test(c.music||'')?`<audio id="bgm" loop preload="none" src="${esc(c.music)}"></audio>`:''}
+  <button class="fab" id="music" aria-label="Putar atau jeda musik" hidden>♪</button>
+  <div class="demo">${Object.keys(FONTS).map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div>`;
+}
+
+/* ===== INIT ===== */
+$('#app').innerHTML=view();
+const bgOK=u=>/^https:\/\//.test(u||'')?encodeURI(u).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29'):'';
+document.querySelectorAll('.cover,.section').forEach(s=>{
+  const u=bgOK(CONFIG.bg[s.id])||bgOK(q.get('bg'))||bgOK(CONFIG.bg.default);
+  if(u)s.classList.add('has-photo');
+  s.insertAdjacentHTML('afterbegin',`<div class="deco">${u?`<div class="bgimg" style="background-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.62)),url('${u}')"></div>`:''}<i class="tl"></i><i class="tr"></i>${s.id==='cover'?'<i class="bl"></i><i class="br"></i>':''}</div>`)});
+document.body.classList.add('locked');
+$('#guest').textContent=guest||'Tamu Undangan';
+const bgm=$('#bgm');
+$('#open').onclick=()=>{$('#cover').classList.add('open');document.body.classList.remove('locked');if(bgm){$('#music').hidden=false;bgm.play().then(()=>$('#music').classList.add('on')).catch(()=>{})}
+  setTimeout(()=>$('#couple').scrollIntoView(),50)};
+if(slug)$('.demo').remove();else $('.demo').onclick=e=>{const t=e.target.dataset.t;if(t){q.set('theme',t);location.search=q.toString()}};
+$('#music').onclick=e=>{if(!bgm)return;const b=e.currentTarget;
+  if(bgm.paused){bgm.play();b.classList.add('on');b.textContent='♪'}else{bgm.pause();b.classList.remove('on');b.textContent='🔇'}};
+document.addEventListener('visibilitychange',()=>{if(!bgm)return;
+  if(document.hidden){bgm.dataset.w=bgm.paused?'':'1';bgm.pause()}else if(bgm.dataset.w){bgm.play().catch(()=>{})}});
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.photo,.grid div,.card,.section h2,.cd').forEach(el=>{el.classList.add('rv');io.observe(el)});
+const target=new Date(CONFIG.date).getTime();
+(function tick(){const x=Math.max(0,target-Date.now());
+  [['d',864e5],['h',36e5],['m',6e4],['s',1e3]].forEach(([id,u],i)=>{const v=Math.floor(x/u)%(i?[0,24,60,60][i]:1e9);$('#'+id).textContent=String(v).padStart(2,'0')});
+  setTimeout(tick,1000)})();
+
+async function drawWishes(){$('#wlist').innerHTML=(await api.wishes()).map(w=>`<div class="wish"><b>${esc(w.n)}</b><br>${esc(w.m)}</div>`).join('')}
+drawWishes();
+function bind(id,fn,msg){$(id).onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  if(d.website)return;delete d.website;try{await fn(d);e.target.reset();toast(msg);drawWishes()}catch{toast('Gagal mengirim, coba lagi')}}}
+bind('#f-rsvp',api.rsvp,'RSVP terkirim, terima kasih!');
+bind('#f-wish',api.wish,'Ucapan terkirim!');
+document.addEventListener('click',async e=>{const t=e.target.dataset?.copy;if(t){try{await navigator.clipboard.writeText(t);toast('Nomor disalin')}catch{toast('Salin manual: '+t)}}});
+</script>
+</body>
+</html>

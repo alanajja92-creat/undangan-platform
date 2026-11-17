@@ -1,0 +1,46 @@
+[build]
+  publish = "."
+
+# Halaman utama (/) menampilkan katalog desain.
+# index.html tetap dipakai untuk undangan tamu (/u/slug) dan pratinjau katalog.
+[[redirects]]
+  from = "/"
+  to = "/catalog.html"
+  status = 200
+  force = true
+
+# Alamat singkat
+[[redirects]]
+  from = "/katalog"
+  to = "/catalog.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+# Undangan tamu: /u/slug?to=Nama -> index.html (slug dibaca oleh JavaScript)
+[[redirects]]
+  from = "/u/*"
+  to = "/index.html"
+  status = 200
+
+# Jangan biarkan panel admin dan halaman pelanggan masuk mesin pencari
+[[headers]]
+  for = "/admin"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/manage.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"

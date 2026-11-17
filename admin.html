@@ -1,0 +1,141 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Admin Undangan</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;color:#222;background:#f6f6f4}
+header{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1.2rem;background:#222;color:#fff}
+main{max-width:860px;margin:0 auto;padding:1.2rem}
+button,.b{font:inherit;padding:.45rem .9rem;border:1px solid #222;background:#222;color:#fff;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+button.g{background:#fff;color:#222}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}td,th{padding:.6rem;border-bottom:1px solid #eee;text-align:left;font-size:.9rem;vertical-align:top}
+label{display:block;font-size:.8rem;color:#666;margin:.7rem 0 .2rem}input,select,textarea{width:100%;padding:.55rem;font:inherit;border:1px solid #ccc;border-radius:8px;background:#fff}
+.card{background:#fff;border-radius:12px;padding:1.2rem;margin:1rem 0}.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.s{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}.s div{border:1px solid #ddd;border-radius:10px;padding:.7rem;text-align:center}.s b{display:block;font-size:1.5rem}
+</style></head><body>
+<header><b>Admin Undangan</b><span id="who"></span></header><main id="v"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config.js"></script>
+<script>
+const sb=supabase.createClient(APP.url,APP.key);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+const set=(o,p,v)=>{const k=p.split('.');let a=o;k.slice(0,-1).forEach((x,i)=>{a=a[x]??=(/^\d+$/.test(k[i+1])?[]:{})});a[k.at(-1)]=v};
+const THEMES=['elegant','jawa','modern','glass'];
+const F=[['bride.name','Nama panggilan mempelai wanita'],['bride.full','Nama lengkap wanita'],['bride.parents','Orang tua wanita (Putri dari Bpk. ... & Ibu ...)'],
+['groom.name','Nama panggilan mempelai pria'],['groom.full','Nama lengkap pria'],['groom.parents','Orang tua pria'],
+['date','Waktu acara untuk hitung mundur (contoh 2028-10-28T09:00:00+07:00)'],['dateText','Tanggal tampil (Sabtu, 28 Oktober 2028)'],['verse','Ayat / kutipan','t']];
+for(const i of[0,1])F.push([`events.${i}.t`,`Acara ${i+1}: nama`],[`events.${i}.d`,`Acara ${i+1}: tanggal`],[`events.${i}.h`,`Acara ${i+1}: jam`],[`events.${i}.p`,`Acara ${i+1}: tempat`],[`events.${i}.m`,`Acara ${i+1}: link Google Maps (isi link https://..., atau kosongkan)`]);
+F.push(['gifts.0.n','Bank / e-wallet'],['gifts.0.no','Nomor rekening'],['gifts.0.an','Atas nama'],['also','Turut mengundang (satu per baris)','l'],
+['live.url','Link live streaming (https, opsional)'],['live.note','Catatan live streaming'],['music','Lagu latar (unggah MP3 maks 3 MB atau tempel URL https)'],['coverPhoto','Foto cover (unggah atau tempel URL https)'],['bride.photo','Foto mempelai wanita (unggah atau tempel URL https)'],['groom.photo','Foto mempelai pria (unggah atau tempel URL https)'],['gallery','Foto galeri (unggah atau tempel URL, satu per baris)','l']);
+const URLK=/(\.m|live\.url|coverPhoto|gallery|\.photo|music)$/;
+const PHOTO=/(coverPhoto|gallery|\.photo)$/;
+async function webp(file,max=1600){const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/webp',.8))}
+let cache=[];
+
+function login(msg=''){ $('#who').textContent='';
+ $('#v').innerHTML=`<div class="card" style="max-width:360px;margin:3rem auto"><h2>Masuk admin</h2><p style="color:#b00">${esc(msg)}</p>
+ <label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="password">
+ <div class="row"><button id="go">Masuk</button></div></div>`;
+ $('#go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});error?login('Email atau password salah'):boot()}}
+
+async function boot(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session)return login();
+ const {data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
+ if(p?.role!=='admin'){await sb.auth.signOut();return login('Akun ini bukan admin')}
+ $('#who').innerHTML=`${esc(session.user.email)} <button class="g" id="out">Keluar</button>`;
+ $('#out').onclick=async()=>{await sb.auth.signOut();login()};list()}
+
+async function list(){
+ const {data,error}=await sb.from('invitations').select('*,customer:customers(name,phone)').order('created_at',{ascending:false});
+ if(error)return $('#v').textContent=error.message;
+ cache=data;
+ $('#v').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 1rem"><h2 style="margin:0">Undangan (${data.length})</h2><button id="new">+ Undangan baru</button></div>
+ <table><tr><th>Link</th><th>Pelanggan</th><th>Tema</th><th>Status</th><th></th></tr>${data.map(i=>`<tr><td><a href="/u/${i.slug}" target="_blank">/u/${esc(i.slug)}</a></td>
+ <td>${esc(i.customer?.name)}<br><small>${esc(i.customer?.phone)}</small></td><td>${i.theme}</td><td>${i.status}</td>
+ <td><button class="g" data-a="edit" data-id="${i.id}">Edit</button> <button class="g" data-a="rsvp" data-id="${i.id}">RSVP</button> <button class="g" data-a="link" data-id="${i.id}">Link pelanggan</button> <button class="g" data-a="guests" data-id="${i.id}">Tamu</button></td></tr>`).join('')}</table>`;
+ $('#new').onclick=()=>form();
+ $('#v').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const i=cache.find(x=>x.id===e.target.dataset.id);
+  if(a==='edit')form(i);if(a==='rsvp')rsvp(i);if(a==='guests')guests(i);
+  if(a==='link'){const u=`${location.origin}/manage.html?s=${i.slug}&k=${i.manage_token}`;try{await navigator.clipboard.writeText(u);alert('Link disalin. Kirim ke pelanggan:\n'+u)}catch{prompt('Salin link ini:',u)}}}}
+
+function form(inv){const cfg=inv?.config||{};
+ $('#v').innerHTML=`<div class="card"><h2>${inv?'Edit':'Undangan baru'}</h2>
+ <label>Nama pelanggan (hanya terlihat admin)</label><input id="cn" value="${esc(inv?.customer?.name)}">
+ <label>No. WhatsApp pelanggan</label><input id="cp" value="${esc(inv?.customer?.phone)}">
+ <label>Slug (huruf kecil, angka, strip; tidak bisa diubah setelah dibuat)</label><input id="sl" value="${esc(inv?.slug)}" ${inv?'disabled':''} placeholder="atun-dan-bayu">
+ <label>Tema</label><select id="th">${THEMES.map(t=>`<option ${inv?.theme===t?'selected':''}>${t}</option>`).join('')}</select>
+ <label>Status (published = bisa dibuka tamu)</label><select id="st">${['draft','published','expired'].map(t=>`<option ${inv?.status===t?'selected':''}>${t}</option>`).join('')}</select><hr>
+ ${F.map(([p,l,t])=>{const v=get(cfg,p),val=t==='l'?(v||[]).join('\n'):(v??'');
+  return `<label>${esc(l)}</label>`+(t?`<textarea rows="${t==='l'?4:3}" data-p="${p}" data-t="${t}">${esc(val)}</textarea>`:`<input data-p="${p}" value="${esc(val)}">`)+(PHOTO.test(p)?`<input type="file" accept="image/*" ${t==='l'?'multiple':''} data-up="${p}" style="margin-top:.3rem">`:p==='music'?`<input type="file" accept="audio/*" data-up="music" style="margin-top:.3rem">`:'')}).join('')}
+ <div class="row"><button id="sv">Simpan</button><button class="g" id="cx">Batal</button></div></div>`;
+ $('#cx').onclick=list;$('#sv').onclick=()=>save(inv);
+ $('#v').onchange=async e=>{const p=e.target.dataset.up;if(!p)return;
+  const slug=$('#sl').value.trim().toLowerCase();
+  if(!/^[a-z0-9-]{3,60}$/.test(slug)){e.target.value='';return alert('Isi slug dulu (huruf kecil/angka/strip) sebelum mengunggah foto.')}
+  const t=document.querySelector(`[data-p="${p}"]`),urls=[];e.target.disabled=true;
+  try{for(const f of e.target.files){const m=p==='music';
+    if(m&&f.size>3*1024*1024)throw new Error('Ukuran lagu maksimal 3 MB. Kompres dulu (96 kbps).');
+    const b=m?f:await webp(f);const ext=m?(f.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3'):'webp';
+    const path=`${slug}/${m?'musik-':''}${Date.now()}-${urls.length}.${ext}`;
+    const r=await sb.storage.from('photos').upload(path,b,{contentType:m?(f.type||'audio/mpeg'):'image/webp',cacheControl:'31536000'});if(r.error)throw r.error;
+    urls.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}
+   t.value=t.dataset.t==='l'?[t.value.trim(),...urls].filter(Boolean).join('\n'):urls[0];alert('File terunggah. Klik Simpan untuk menerapkan.')}
+  catch(err){alert('Gagal unggah: '+err.message)}
+  e.target.disabled=false;e.target.value=''}}
+
+async function save(inv){
+ const cfg=structuredClone(inv?.config||{});
+ for(const el of document.querySelectorAll('[data-p]')){let v=el.value.trim();
+  if(el.dataset.t==='l')v=v.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(URLK.test(el.dataset.p)){
+   const fix=u=>/^https:\/\//.test(u)?u:(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)?'https://'+u:null);
+   const arr=[].concat(v).filter(Boolean).map(fix);
+   if(arr.includes(null))return alert('Kolom "'+el.previousElementSibling.textContent+'" harus berisi link yang diawali https:// atau dikosongkan.');
+   v=el.dataset.t==='l'?arr:(arr[0]||'')}
+  set(cfg,el.dataset.p,v)}
+ const name=$('#cn').value.trim(),slug=$('#sl').value.trim().toLowerCase();
+ if(!name)return alert('Nama pelanggan wajib diisi');
+ if(!inv&&!/^[a-z0-9-]{3,60}$/.test(slug))return alert('Slug: 3-60 karakter, huruf kecil/angka/strip');
+ let cid=inv?.customer_id;
+ if(cid){await sb.from('customers').update({name,phone:$('#cp').value}).eq('id',cid)}
+ else{const r=await sb.from('customers').insert({name,phone:$('#cp').value}).select('id').single();if(r.error)return alert(r.error.message);cid=r.data.id}
+ const row={customer_id:cid,theme:$('#th').value,status:$('#st').value,config:cfg};
+ const r=inv?await sb.from('invitations').update(row).eq('id',inv.id):await sb.from('invitations').insert({...row,slug});
+ r.error?alert(r.error.message):list()}
+
+async function rsvp(inv){
+ const [r,w]=await Promise.all([sb.from('rsvps').select('*').eq('invitation_id',inv.id).order('created_at',{ascending:false}),
+  sb.from('wishes').select('*').eq('invitation_id',inv.id).order('created_at',{ascending:false})]);
+ const rs=r.data||[],y=rs.filter(x=>x.status==='hadir');
+ $('#v').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 1rem"><h2 style="margin:0">RSVP /u/${esc(inv.slug)}</h2><button class="g" id="bk">Kembali</button></div>
+ <div class="s"><div><b>${y.length}</b>Hadir</div><div><b>${y.reduce((a,x)=>a+x.guests,0)}</b>Total orang</div><div><b>${rs.length-y.length}</b>Tidak hadir</div></div><br>
+ <table><tr><th>Nama</th><th>Status</th><th>Orang</th></tr>${rs.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.status}</td><td>${x.guests}</td></tr>`).join('')}</table>
+ <h3>Ucapan (${(w.data||[]).length})</h3>${(w.data||[]).map(x=>`<div class="card"><b>${esc(x.name)}</b><br>${esc(x.message)}</div>`).join('')}`;
+ $('#bk').onclick=list}
+function guests(inv){
+ const key='tamu:'+inv.slug,tk='tpl:'+inv.slug;
+ const L=k=>{try{return localStorage.getItem(k)||''}catch{return ''}},S=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+ const local=/^(127\.|localhost)/.test(location.hostname);
+ const link=n=>local?`${location.origin}/index.html?s=${inv.slug}&to=${encodeURIComponent(n)}`:`${location.origin}/u/${inv.slug}?to=${encodeURIComponent(n)}`;
+ const tpl0='Kepada Yth. {nama},\n\nDengan hormat kami mengundang Bapak/Ibu/Saudara/i ke acara pernikahan kami. Buka undangan digital di:\n{link}\n\nMerupakan kehormatan bagi kami atas kehadiran dan doa restu Anda.';
+ $('#v').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 1rem"><h2 style="margin:0">Tamu: /u/${esc(inv.slug)}</h2><button class="g" id="bk">Kembali</button></div>
+ <div class="card"><label>Daftar tamu: satu nama per baris. Nomor WhatsApp boleh ditambahkan setelah tanda | (contoh: Budi Santoso | 08123456789)</label>
+ <textarea id="gl" rows="8">${esc(L(key))}</textarea>
+ <label>Pesan WhatsApp ({nama} dan {link} diganti otomatis)</label><textarea id="gt" rows="6">${esc(L(tk)||tpl0)}</textarea>
+ <div class="row"><button id="mk">Buat link</button><button class="g" id="ca">Salin semua (Nama + Link)</button></div></div>
+ ${local?'<p style="color:#a60">Mode lokal: link ini hanya untuk uji di komputermu. Di Netlify, link otomatis memakai domain asli.</p>':''}<div id="out"></div>`;
+ let rows=[];
+ const make=()=>{S(key,$('#gl').value);S(tk,$('#gt').value);
+  rows=$('#gl').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [n,p]=x.split('|').map(s=>s.trim());let ph=(p||'').replace(/\D/g,'');if(ph.startsWith('0'))ph='62'+ph.slice(1);
+   const name=n.slice(0,60),lk=link(name);return{name,lk,wa:`https://wa.me/${ph}?text=${encodeURIComponent($('#gt').value.replaceAll('{nama}',name).replaceAll('{link}',lk))}`}});
+  $('#out').innerHTML=`<p>${rows.length} tamu</p><table><tr><th>Nama</th><th>Link</th><th></th></tr>${rows.map((r,i)=>`<tr><td>${esc(r.name)}</td><td style="word-break:break-all;font-size:.75rem">${esc(r.lk)}</td>
+   <td><button class="g" data-c="${i}">Salin link</button> <a class="b" target="_blank" rel="noopener" href="${esc(r.wa)}">WhatsApp</a></td></tr>`).join('')}</table>`};
+ $('#bk').onclick=list;$('#mk').onclick=make;
+ $('#ca').onclick=async()=>{if(!rows.length)make();const t=rows.map(r=>r.name+'\t'+r.lk).join('\n');try{await navigator.clipboard.writeText(t);alert('Tersalin. Tempel ke Excel/Sheets.')}catch{prompt('Salin:',t)}};
+ $('#out').onclick=async e=>{const i=e.target.dataset.c;if(i===undefined)return;try{await navigator.clipboard.writeText(rows[i].lk);e.target.textContent='Tersalin'}catch{prompt('Salin:',rows[i].lk)}};
+ if($('#gl').value.trim())make()}
+boot();
+</script></body></html>
