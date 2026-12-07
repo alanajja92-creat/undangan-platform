@@ -55,11 +55,11 @@ async function list(){
  $('#v').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 1rem"><h2 style="margin:0">Undangan (${data.length})</h2><button id="new">+ Undangan baru</button></div>
  <table><tr><th>Link</th><th>Pelanggan</th><th>Tema</th><th>Status</th><th></th></tr>${data.map(i=>`<tr><td><a href="/u/${i.slug}" target="_blank">/u/${esc(i.slug)}</a></td>
  <td>${esc(i.customer?.name)}<br><small>${esc(i.customer?.phone)}</small></td><td>${i.theme}</td><td>${i.status}</td>
- <td><button class="g" data-a="edit" data-id="${i.id}">Edit</button> <button class="g" data-a="rsvp" data-id="${i.id}">RSVP</button> <button class="g" data-a="link" data-id="${i.id}">Link pelanggan</button> <button class="g" data-a="guests" data-id="${i.id}">Tamu</button></td></tr>`).join('')}</table>`;
+ <td><button class="g" data-a="edit" data-id="${i.id}">Edit</button> <button class="g" data-a="rsvp" data-id="${i.id}">RSVP</button> <button class="g" data-a="link" data-id="${i.id}">Link pelanggan</button> <button class="g" data-a="guests" data-id="${i.id}">Tamu</button> <button class="g" data-a="del" data-id="${i.id}" style="color:#b00;border-color:#b00">Hapus</button></td></tr>`).join('')}</table>`;
  $('#new').onclick=()=>form();
  $('#v').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const i=cache.find(x=>x.id===e.target.dataset.id);
-  if(a==='edit')form(i);if(a==='rsvp')rsvp(i);if(a==='guests')guests(i);
-  if(a==='link'){const u=`${location.origin}/manage.html?s=${i.slug}&k=${i.manage_token}`;try{await navigator.clipboard.writeText(u);alert('Link disalin. Kirim ke pelanggan:\n'+u)}catch{prompt('Salin link ini:',u)}}}}
+  if(a==='del')return hapus(i);if(a==='edit')form(i);if(a==='rsvp')rsvp(i);if(a==='guests')window.open(`${location.origin}/manage.html?s=${i.slug}&k=${i.manage_token}&tab=tamu`,'_blank');
+  if(a==='link'){const u=`${location.origin}/manage.html?s=${i.slug}&k=${i.manage_token}`;try{await navigator.clipboard.writeText(u);alert('Link disalin. Kirim ke pelanggan: dengan link ini mereka mengelola daftar tamu dan melihat RSVP.\n'+u)}catch{prompt('Salin link ini:',u)}}}}
 
 function form(inv){const cfg=inv?.config||{};
  $('#v').innerHTML=`<div class="card"><h2>${inv?'Edit':'Undangan baru'}</h2>
@@ -90,6 +90,7 @@ async function save(inv){
  const cfg=structuredClone(inv?.config||{});
  for(const el of document.querySelectorAll('[data-p]')){let v=el.value.trim();
   if(el.dataset.t==='l')v=v.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(el.dataset.p==='music'&&/youtu\.?be|drive\.google|dropbox|spotify/i.test(v))return alert('Link YouTube, Google Drive, Dropbox, atau Spotify bukan file lagu langsung, jadi tidak bisa diputar. Unggah file MP3 lewat tombol di bawah kolom ini.');
   if(URLK.test(el.dataset.p)){
    const fix=u=>/^https:\/\//.test(u)?u:(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)?'https://'+u:null);
    const arr=[].concat(v).filter(Boolean).map(fix);
@@ -115,6 +116,23 @@ async function rsvp(inv){
  <table><tr><th>Nama</th><th>Status</th><th>Orang</th></tr>${rs.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.status}</td><td>${x.guests}</td></tr>`).join('')}</table>
  <h3>Ucapan (${(w.data||[]).length})</h3>${(w.data||[]).map(x=>`<div class="card"><b>${esc(x.name)}</b><br>${esc(x.message)}</div>`).join('')}`;
  $('#bk').onclick=list}
+async function hapus(inv){
+ const t=prompt(`PERINGATAN: semua data undangan "${inv.slug}" akan dihapus PERMANEN dan tidak bisa dikembalikan: undangan, RSVP, ucapan, daftar tamu, foto, dan lagu${inv.customer?`, serta data pelanggan "${inv.customer.name}" jika ia tidak punya undangan lain`:''}.\n\nKetik slug undangan untuk melanjutkan:`);
+ if(t===null)return;
+ if(t.trim()!==inv.slug)return alert('Slug tidak cocok. Penghapusan dibatalkan.');
+ try{
+  const st=sb.storage.from('photos');let n=0;
+  for(let k=0;k<50;k++){                                  // 1) file di Storage (foto + lagu)
+   const {data,error}=await st.list(inv.slug,{limit:100});if(error)throw error;
+   const files=(data||[]).filter(f=>f.id);if(!files.length)break;
+   const r=await st.remove(files.map(f=>`${inv.slug}/${f.name}`));if(r.error)throw r.error;n+=files.length}
+  let r=await sb.from('invitations').delete().eq('id',inv.id);if(r.error)throw r.error;   // 2) database (RSVP, ucapan, tamu ikut terhapus)
+  if(inv.customer_id){                                                                   // 3) pelanggan bila tak punya undangan lain
+   const c=await sb.from('invitations').select('id',{count:'exact',head:true}).eq('customer_id',inv.customer_id);
+   if(!c.error&&c.count===0){r=await sb.from('customers').delete().eq('id',inv.customer_id);if(r.error)throw r.error}}
+  alert(`Selesai. ${n} file dan semua data undangan "${inv.slug}" sudah dihapus.`);
+ }catch(e){alert('Gagal menghapus: '+(e.message||e)+'\nPastikan supabase/hapus.sql sudah dijalankan. Tidak ada data database yang dihapus jika langkah file gagal.')}
+ list()}
 function guests(inv){
  const key='tamu:'+inv.slug,tk='tpl:'+inv.slug;
  const L=k=>{try{return localStorage.getItem(k)||''}catch{return ''}},S=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
