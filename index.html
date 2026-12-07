@@ -72,6 +72,13 @@ h1,h2,h3{font-family:var(--fd);font-weight:600;line-height:1.2}
 .has-photo{color:#fff;--muted:#eee;--accent-text:var(--accent)}
 .has-photo .card{color:var(--text)}
 .has-photo .card h3{color:var(--text)}
+.cv-photo{display:none}
+[data-theme=modern] .cv-photo{display:block;width:min(52%,210px);aspect-ratio:3/4;margin:0 auto 1.1rem;border-radius:24px;background-size:cover;background-position:center 25%;border:4px solid #fff;outline:1.5px solid var(--accent);outline-offset:5px;box-shadow:0 14px 32px rgba(21,71,127,.28)}
+[data-theme=modern] .cover{overflow-y:auto}
+[data-theme=modern] #couple .photo{background-position:center 20% !important}
+[data-theme=modern] .section.dark{--accent-text:#cfe6fb}
+[data-theme=modern] .dark .btn{background:#fff;border-color:#fff;color:var(--primary)}
+[data-theme=modern] .cd div{border-color:rgba(255,255,255,.45)}
 /* ===== LATAR TETAP DARI DUA POTONGAN (atas + bawah). Aktif untuk tema di daftar BGKIT (lihat JS) ===== */
 [data-bg=strip]{--col:min(100vw,430px)}
 [data-bg=strip] body{background:var(--bg-out)}
@@ -195,6 +202,7 @@ const CONFIG={
   also:['Keluarga Besar Bapak Sujono','Teman-teman SMKN 1'],   // 'Turut mengundang' (opsional)
   live:{url:'',note:'Saksikan akad nikah secara langsung.'},      // live streaming (opsional, HTTPS)
   coverPhoto:'',   // foto cover (HTTPS, WebP); kosong = placeholder abu-abu
+  accent:'',       // warna aksen khusus undangan ini, mis. '#8C1D40' (marun); kosong = warna bawaan tema
   music:'',        // lagu latar (MP3, HTTPS, disarankan maks 2-3 MB); kosong = tanpa musik
   bg:{},   // foto latar penuh per bagian, mis. {cover:'https://.../cover.webp',default:'https://.../latar.webp'} (HTTPS saja)
   gifts:[{n:'Bank BCA',no:'1234567890',an:'a.n. Uswatun K.'}]
@@ -242,6 +250,8 @@ document.documentElement.dataset.theme=theme;
 const BGKIT=['modern','jawa'];   // tema yang memakai latar dua potongan
 document.documentElement.dataset.bg=BGKIT.includes(theme)?'strip':'';
 document.documentElement.dataset.latar=q.get('latar')==='gerak'?'gerak':'tetap';
+const accent=q.get('accent')?'#'+q.get('accent'):(CONFIG.accent||'');   // warna aksen per undangan, format #RRGGBB
+if(/^#[0-9a-f]{6}$/i.test(accent)){const st=document.documentElement.style;st.setProperty('--accent',accent);st.setProperty('--accent-text',`color-mix(in srgb,${accent} 78%,#000)`)}
 const lk=document.createElement('link');lk.rel='stylesheet';
 lk.href='https://fonts.googleapis.com/css2?family='+FONTS[theme]+'&display=swap';document.head.append(lk);
 
@@ -254,7 +264,7 @@ function view(){
   const cp=/^https:\/\//.test(c.coverPhoto||'')?`background-image:url('${encodeURI(c.coverPhoto).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')}')`:'';
   return `
   <section class="cover" id="cover"><div class="wrap">
-    <div class="std"><p class="eyebrow">The Wedding of</p>
+    <div class="std">${cp?`<div class="cv-photo" style="${cp}"></div>`:''}<p class="eyebrow">The Wedding of</p>
     <h1><span class="script">${esc(c.bride.name)}</span> &amp; <span class="script">${esc(c.groom.name)}</span></h1>
     <p>${esc(c.dateText)}</p></div>
     <div class="el-cover"><div class="el-photo"><div class="ph"><i style="${cp}"></i></div><div class="mono-box"><span>${esc(I(c.bride))}</span><span>${esc(I(c.groom))}</span></div></div>

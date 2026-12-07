@@ -26,7 +26,7 @@ const F=[['bride.name','Nama panggilan mempelai wanita'],['bride.full','Nama len
 ['date','Waktu acara untuk hitung mundur (contoh 2028-10-28T09:00:00+07:00)'],['dateText','Tanggal tampil (Sabtu, 28 Oktober 2028)'],['verse','Ayat / kutipan','t']];
 for(const i of[0,1])F.push([`events.${i}.t`,`Acara ${i+1}: nama`],[`events.${i}.d`,`Acara ${i+1}: tanggal`],[`events.${i}.h`,`Acara ${i+1}: jam`],[`events.${i}.p`,`Acara ${i+1}: tempat`],[`events.${i}.m`,`Acara ${i+1}: link Google Maps (isi link https://..., atau kosongkan)`]);
 F.push(['gifts.0.n','Bank / e-wallet'],['gifts.0.no','Nomor rekening'],['gifts.0.an','Atas nama'],['also','Turut mengundang (satu per baris)','l'],
-['live.url','Link live streaming (https, opsional)'],['live.note','Catatan live streaming'],['music','Lagu latar (unggah MP3 maks 3 MB atau tempel URL https)'],['coverPhoto','Foto cover (unggah atau tempel URL https)'],['bride.photo','Foto mempelai wanita (unggah atau tempel URL https)'],['groom.photo','Foto mempelai pria (unggah atau tempel URL https)'],['gallery','Foto galeri (unggah atau tempel URL, satu per baris)','l']);
+['live.url','Link live streaming (https, opsional)'],['live.note','Catatan live streaming'],['accent','Warna aksen undangan ini (kode #RRGGBB, mis. #8C1D40 marun; kosong = warna bawaan tema)'],['music','Lagu latar (unggah MP3 maks 3 MB atau tempel URL https)'],['coverPhoto','Foto cover (unggah atau tempel URL https)'],['bride.photo','Foto mempelai wanita (unggah atau tempel URL https)'],['groom.photo','Foto mempelai pria (unggah atau tempel URL https)'],['gallery','Foto galeri (unggah atau tempel URL, satu per baris)','l']);
 const URLK=/(\.m|live\.url|coverPhoto|gallery|\.photo|music)$/;
 const PHOTO=/(coverPhoto|gallery|\.photo)$/;
 async function webp(file,max=1600){const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
@@ -90,6 +90,7 @@ async function save(inv){
  const cfg=structuredClone(inv?.config||{});
  for(const el of document.querySelectorAll('[data-p]')){let v=el.value.trim();
   if(el.dataset.t==='l')v=v.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(el.dataset.p==='accent'&&v&&!/^#[0-9a-fA-F]{6}$/.test(v))return alert('Warna aksen harus berbentuk #RRGGBB, contoh #8C1D40');
   if(el.dataset.p==='music'&&/youtu\.?be|drive\.google|dropbox|spotify/i.test(v))return alert('Link YouTube, Google Drive, Dropbox, atau Spotify bukan file lagu langsung, jadi tidak bisa diputar. Unggah file MP3 lewat tombol di bawah kolom ini.');
   if(URLK.test(el.dataset.p)){
    const fix=u=>/^https:\/\//.test(u)?u:(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)?'https://'+u:null);
