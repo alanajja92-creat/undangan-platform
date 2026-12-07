@@ -1,22 +1,86 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Daftar RSVP</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:1.5rem;color:#222}
-.s{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}.s div{border:1px solid #ddd;border-radius:10px;padding:.8rem;text-align:center}.s b{display:block;font-size:1.6rem}
-table{width:100%;border-collapse:collapse}td,th{padding:.5rem;border-bottom:1px solid #eee;text-align:left}.w{border-left:3px solid #bbb;padding:.3rem .7rem;margin:.5rem 0}</style></head>
-<body><h1>Daftar RSVP</h1><p id="m" style="color:#666"></p><div id="o"></div>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Kelola Undangan</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:1.2rem;color:#222;background:#fafafa}
+h1{font-size:1.4rem;margin:.2rem 0 1rem}.tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+button,.b{font:inherit;padding:.5rem .9rem;border:1px solid #222;background:#222;color:#fff;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block;font-size:.85rem}
+button.g,.tabs button{background:#fff;color:#222}.tabs button.on{background:#222;color:#fff}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem;margin-bottom:1rem}
+label{display:block;font-size:.8rem;color:#666;margin-bottom:.3rem}textarea,input{width:100%;padding:.55rem;font:inherit;border:1px solid #ccc;border-radius:8px;margin-bottom:.6rem}
+.bar{display:flex;gap:.5rem;align-items:center;margin-bottom:.6rem}.bar input{margin:0;flex:1}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}td,th{padding:.55rem;border-bottom:1px solid #eee;text-align:left;font-size:.88rem;vertical-align:middle}
+.s{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}.s div{border:1px solid #ddd;border-radius:10px;padding:.8rem;text-align:center;background:#fff}.s b{display:block;font-size:1.6rem}
+.w{border-left:3px solid #bbb;padding:.3rem .7rem;margin:.5rem 0}.ok{color:#177a3c}.mu{color:#888}
+</style></head><body>
+<h1 id="ttl">Kelola Undangan</h1>
+<div class="tabs"><button data-t="tamu">Daftar Tamu</button><button data-t="rsvp">RSVP &amp; Ucapan</button></div>
+<section id="tamu">
+ <div class="card"><label>Tambah tamu: satu nama per baris. Nomor WhatsApp boleh ditambahkan setelah tanda | (contoh: Budi Santoso | 08123456789)</label>
+ <textarea id="gl" rows="6"></textarea><button id="add">Tambah ke daftar</button></div>
+ <div class="card"><label>Pesan WhatsApp ({nama} dan {link} diganti otomatis)</label><textarea id="gt" rows="6"></textarea></div>
+ <div class="bar"><input id="cari" placeholder="Cari nama tamu..."><span id="cnt"></span><button class="g" id="all">Salin semua</button></div>
+ <div id="list"></div>
+</section>
+<section id="rsvp" hidden></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/config.js"></script>
 <script>
+const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=new URLSearchParams(location.search),slug=q.get('s'),key=q.get('k');
-(async()=>{
- const sb=supabase.createClient(APP.url,APP.key);
- const [r,w]=await Promise.all([sb.rpc('get_rsvps',{p_slug:slug,p_token:key}),sb.rpc('list_wishes',{p_slug:slug})]);
- const rs=r.data||[];
- if(!rs.length){document.getElementById('m').textContent='Belum ada RSVP, atau link tidak valid.'}
- const y=rs.filter(x=>x.status==='hadir'),n=rs.length-y.length;
- document.getElementById('o').innerHTML=`<div class="s"><div><b>${y.length}</b>Hadir</div><div><b>${y.reduce((a,x)=>a+x.guests,0)}</b>Total orang</div><div><b>${n}</b>Tidak hadir</div></div>
- <table><tr><th>Nama</th><th>Status</th><th>Orang</th></tr>${rs.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.status==='hadir'?'Hadir':'Tidak hadir'}</td><td>${x.guests}</td></tr>`).join('')}</table>
- <h2 style="margin-top:2rem">Ucapan</h2>${(w.data||[]).map(x=>`<div class="w"><b>${esc(x.name)}</b><br>${esc(x.message)}</div>`).join('')||'<p>Belum ada ucapan.</p>'}`;
-})();
+const sb=supabase.createClient(APP.url,APP.key);
+const local=/^(127\.|localhost)/.test(location.hostname);
+const link=n=>local?`${location.origin}/index.html?s=${slug}&to=${encodeURIComponent(n)}`:`${location.origin}/u/${slug}?to=${encodeURIComponent(n)}`;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch{return ''}};
+const phoneOf=p=>{let x=(p||'').replace(/\D/g,'');if(x.startsWith('0'))x='62'+x.slice(1);return x};
+let guests=[],rsvps=[],wishes=[],title='';
+
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('#tamu').hidden=t!=='tamu';$('#rsvp').hidden=t!=='rsvp'}
+document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+const msg=n=>($('#gt').value||'').replaceAll('{nama}',n).replaceAll('{link}',link(n));
+function draw(){
+ const st=new Map(rsvps.map(r=>[r.name.trim().toLowerCase(),r]));
+ const f=$('#cari').value.trim().toLowerCase(),rows=guests.filter(g=>g.name.toLowerCase().includes(f));
+ $('#cnt').textContent=`${rows.length}/${guests.length} tamu`;
+ $('#list').innerHTML=rows.length?`<table><tr><th>Nama</th><th>RSVP</th><th></th></tr>${rows.map(g=>{const r=st.get(g.name.trim().toLowerCase());
+  return `<tr><td>${esc(g.name)}<br><small class="mu">${esc(g.phone||'')}</small></td>
+  <td>${r?(r.status==='hadir'?`<span class="ok">✓ Hadir (${r.guests})</span>`:'Tidak hadir'):'<span class="mu">Belum</span>'}</td>
+  <td><button class="g" data-a="copy" data-id="${g.id}">Salin link</button> <button data-a="wa" data-id="${g.id}">WhatsApp</button> <button class="g" data-a="del" data-id="${g.id}">Hapus</button></td></tr>`}).join('')}</table>`
+  :'<p class="mu">Belum ada tamu. Tempel daftar nama di kolom atas lalu klik Tambah.</p>'}
+$('#cari').oninput=draw;
+$('#gt').oninput=()=>LS('tpl:'+slug,$('#gt').value);
+
+$('#list').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const g=guests.find(x=>String(x.id)===e.target.dataset.id);if(!g)return;
+ if(a==='copy'){try{await navigator.clipboard.writeText(link(g.name));e.target.textContent='Tersalin'}catch{prompt('Salin link:',link(g.name))}}
+ if(a==='wa')window.open(`https://wa.me/${phoneOf(g.phone)}?text=${encodeURIComponent(msg(g.name))}`,'_blank','noopener');
+ if(a==='del'&&confirm(`Hapus ${g.name} dari daftar?`)){const r=await sb.rpc('delete_guest',{p_slug:slug,p_token:key,p_id:g.id});if(r.error)return alert(r.error.message);await load()}};
+$('#all').onclick=async()=>{const t=guests.map(g=>g.name+'\t'+link(g.name)).join('\n');try{await navigator.clipboard.writeText(t);alert('Tersalin (Nama + Link). Tempel ke Excel atau Sheets.')}catch{prompt('Salin:',t)}};
+
+$('#add').onclick=async()=>{
+ const have=new Set(guests.map(g=>g.name.trim().toLowerCase()));let skip=0;
+ const list=$('#gl').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [n,p]=x.split('|').map(s=>s.trim());return{name:n,phone:p||''}})
+  .filter(x=>{const k=x.name.toLowerCase();if(have.has(k)){skip++;return false}have.add(k);return true});
+ if(!list.length)return alert(skip?'Semua nama sudah ada di daftar.':'Tulis minimal satu nama.');
+ $('#add').disabled=true;
+ const r=await sb.rpc('add_guests',{p_slug:slug,p_token:key,p_list:list});$('#add').disabled=false;
+ if(r.error)return alert('Gagal menambah: '+r.error.message);
+ $('#gl').value='';await load();alert(`${r.data} tamu ditambahkan`+(skip?`, ${skip} nama dilewati karena sudah ada`:''))};
+
+function drawRsvp(){
+ const y=rsvps.filter(x=>x.status==='hadir');
+ $('#rsvp').innerHTML=`<div class="s"><div><b>${y.length}</b>Hadir</div><div><b>${y.reduce((a,x)=>a+x.guests,0)}</b>Total orang</div><div><b>${rsvps.length-y.length}</b>Tidak hadir</div></div>
+ <table><tr><th>Nama</th><th>Status</th><th>Orang</th></tr>${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.status==='hadir'?'Hadir':'Tidak hadir'}</td><td>${x.guests}</td></tr>`).join('')}</table>
+ <h2 style="margin-top:1.5rem">Ucapan</h2>${wishes.map(x=>`<div class="w"><b>${esc(x.name)}</b><br>${esc(x.message)}</div>`).join('')||'<p class="mu">Belum ada ucapan.</p>'}`}
+
+async function load(){
+ const a={p_slug:slug,p_token:key};
+ const [g,r,w,inv]=await Promise.all([sb.rpc('get_guests',a),sb.rpc('get_rsvps',a),sb.rpc('list_wishes',{p_slug:slug}),sb.rpc('get_invitation',{p_slug:slug})]);
+ guests=g.data||[];rsvps=r.data||[];wishes=w.data||[];
+ const c=inv.data?.config;if(c)title=`${c.bride?.name||''} & ${c.groom?.name||''}`;
+ $('#ttl').textContent=title?`Undangan ${title}`:'Kelola Undangan';
+ if(!$('#gt').value)$('#gt').value=LS('tpl:'+slug)||`Kepada Yth. {nama},\n\nDengan hormat kami mengundang Bapak/Ibu/Saudara/i ke pernikahan${title?' '+title:' kami'}. Buka undangan digital di:\n{link}\n\nMerupakan kehormatan bagi kami atas kehadiran dan doa restu Anda.`;
+ draw();drawRsvp()}
+tab(q.get('tab')==='rsvp'?'rsvp':'tamu');load();
 </script></body></html>
