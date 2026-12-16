@@ -12,6 +12,7 @@ header{padding:2.5rem 1.2rem 1rem;text-align:center}h1{font-size:1.8rem}p.sub{co
 .pv iframe{width:390px;height:700px;border:0;transform:scale(.37);transform-origin:0 0;pointer-events:none;position:absolute;left:50%;margin-left:-72px}
 .card div.b{padding:.9rem 1rem}.card h3{font-size:1.05rem}.tags{font-size:.78rem;color:#777;margin:.2rem 0 .7rem}
 .btn{display:inline-block;padding:.55rem 1rem;background:#222;color:#fff;text-decoration:none;border-radius:10px;font-size:.9rem}
+.btn.ghost{background:#fff;color:#222;border:1px solid #222}
 .custom{max-width:640px;margin:1rem auto 3rem;padding:2rem 1.2rem;text-align:center;border:1px dashed #bbb;border-radius:16px}
 .custom .btn{margin-top:1rem}
 </style></head><body>
@@ -24,15 +25,18 @@ const WA='6281234567890';   // ganti dengan nomor WhatsApp-mu
 const THEMES=[ // tambah tema baru cukup menambah satu baris
  {id:'elegant',name:'Editorial Monochrome',tags:['Elegan','Minimalis','Animasi']},
  {id:'jawa',name:'Javanese Heritage',tags:['Adat','Klasik']},
+ {id:'gunungan',name:'Gunungan Heritage',tags:['Adat','Klasik']},
+ {id:'gading',name:'Ivory Gold',tags:['Elegan','Floral','Klasik']},
  {id:'modern',name:'Modern Minimalist',tags:['Modern','Minimalis']},
  {id:'glass',name:'Greenhouse Garden',tags:['Floral','Animasi','Elegan']}];
 const $=s=>document.querySelector(s);let cur='Semua';
+const order=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent('Halo, saya mau pesan undangan digital dengan tema '+t.name+'.');
 $('#wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Halo, saya mau tanya soal undangan dengan desain custom.');
 const all=['Semua',...new Set(THEMES.flatMap(t=>t.tags))];
 function draw(){
  $('#chips').innerHTML=all.map(t=>`<button class="${t===cur?'on':''}" data-t="${t}">${t}</button>`).join('');
  $('#grid').innerHTML=THEMES.filter(t=>cur==='Semua'||t.tags.includes(cur)).map(t=>`<article class="card">
   <div class="pv"><iframe loading="lazy" title="${t.name}" src="index.html?theme=${t.id}"></iframe></div>
-  <div class="b"><h3>${t.name}</h3><p class="tags">${t.tags.join(' · ')}</p><a class="btn" href="index.html?theme=${t.id}&to=Nama%20Tamu">Coba langsung</a></div></article>`).join('')}
+  <div class="b"><h3>${t.name}</h3><p class="tags">${t.tags.join(' · ')}</p><a class="btn" href="index.html?theme=${t.id}&to=Nama%20Tamu">Coba langsung</a> <a class="btn ghost" target="_blank" rel="noopener" href="${order(t)}">Pesan</a></div></article>`).join('')}
 $('#chips').onclick=e=>{if(e.target.dataset.t){cur=e.target.dataset.t;draw()}};draw();
 </script></body></html>

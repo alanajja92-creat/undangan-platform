@@ -20,11 +20,14 @@
   to = "/admin.html"
   status = 200
 
-# Undangan tamu: /u/slug?to=Nama -> index.html (slug dibaca oleh JavaScript)
+# Undangan tamu: /u/slug?to=Nama -> function yang menyisipkan pratinjau WhatsApp, lalu menyajikan index.html
 [[redirects]]
   from = "/u/*"
-  to = "/index.html"
+  to = "/.netlify/functions/invite?slug=:splat"
   status = 200
+
+[functions]
+  directory = "netlify/functions"
 
 # Jangan biarkan panel admin dan halaman pelanggan masuk mesin pencari
 [[headers]]
